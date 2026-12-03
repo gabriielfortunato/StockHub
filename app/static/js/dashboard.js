@@ -55,22 +55,114 @@ async function verificarPlano() {
 }
 
 function formatarPreco(valor) {
-    return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    return Number(valor || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 let produtosCache = [];
 
+function atualizarResumoEstoque(produtos) {
+    const unidades = produtos.reduce((total, produto) => total + Number(produto.quantidade_atual || 0), 0);
+    const valor = produtos.reduce((total, produto) => total + Number(produto.preco_custo || 0) * Number(produto.quantidade_atual || 0), 0);
+    const baixos = produtos.filter(produto => Number(produto.quantidade_atual || 0) <= Number(produto.estoque_minimo || 0));
+    document.getElementById("resumo-produtos").textContent = produtos.length.toLocaleString("pt-BR");
+    document.getElementById("resumo-unidades").textContent = unidades.toLocaleString("pt-BR");
+    document.getElementById("resumo-valor").textContent = formatarPreco(valor);
+    document.getElementById("resumo-baixo").textContent = baixos.length.toLocaleString("pt-BR");
+    const banner = document.getElementById("estoque-alerta-banner");
+    banner.hidden = baixos.length === 0;
+    document.getElementById("estoque-alerta-texto").textContent = baixos.length === 1
+        ? "1 produto precisa de reposição."
+        : baixos.length + " produtos precisam de reposição.";
+}
+
 function criarLinhaProduto(produto) {
     const linha = document.createElement("tr");
-    const estoqueBaixo = produto.quantidade_atual <= produto.estoque_minimo;
-    linha.innerHTML = `
-        <td class="stock-table__sku">${produto.sku || "—"}</td>
-        <td class="stock-table__nome">${produto.nome}</td>
-        <td class="stock-table__preco">${formatarPreco(produto.preco_venda)}</td>
-        <td class="stock-table__qtd">${produto.quantidade_atual} un${estoqueBaixo ? ' <span class="badge-baixo">Repor estoque</span>' : ""}</td>
-        <td class="stock-table__acoes">
-            ${planoVencido ? "Somente leitura" : `<button class="btn-acao btn-acao--destaque" data-acao="movimentar" data-id="${produto.id}">Movimentar</button><button class="btn-acao" data-acao="editar" data-id="${produto.id}">Editar</button><button class="btn-acao btn-acao--perigo" data-acao="excluir" data-id="${produto.id}">Excluir</button>`}
-        </td>`;
+    const estoque = Number(produto.quantidade_atual || 0);
+    const minimo = Number(produto.estoque_minimo || 0);
+    const estoqueBaixo = estoque <= minimo;
+    const celulas = [
+        { classe: "stock-table__sku", texto: produto.sku || "—" },
+        { classe: "stock-table__nome", texto: produto.nome || "Produto sem nome" },
+        { classe: "stock-table__preco", texto: formatarPreco(produto.preco_venda) },
+    ];
+    celulas.forEach(item => {
+        const td = document.createElement("td");
+        td.className = item.classe;
+        td.textContent = item.texto;
+        linha.appendChild(td);
+    });
+    const qtd = document.createElement("td");
+    qtd.className = "stock-table__qtd";
+    qtd.append(document.createTextNode(estoque.toLocaleString("pt-BR") + " un"));
+    if (estoqueBaixo) {
+        const badge = document.createElement("span");
+        badge.className = "badge-baixo";
+        badge.textContent = "Repor estoque";
+        qtd.appendChild(badge);
+    }
+    linha.appendChild(qtd);
+
+    const acoes = document.createElement("td");
+    acoes.className = "stock-table__acoes";
+    if (planoVencido) {
+        acoes.textContent = "Somente leitura";
+    } else {
+        const criarBotao = (acao, texto, classe) => {
+            const botao = document.createElement("button");
+            botao.type = "button";
+            botao.className = "btn-acao" + (classe ? " " + classe : "");
+            botao.dataset.acao = acao;
+            botao.dataset.id = produto.id;
+            botao.textContent = texto;
+            return botao;
+        };
+        acoes.append(
+            criarBotao("movimentar", "Movimentar", "btn-acao--destaque"),
+            criarBotao("editar", "Editar", ""),
+            criarBotao("excluir", "Excluir", "btn-acao--perigo")
+        );
+    }
+    linha.appendChild(acoes);
     return linha;
+}
+
+function renderizarProdutos() {
+    const tbody = document.getElementById("produtos-tbody");
+    const tabela = document.getElementById("produtos-tabela");
+    const vazio = document.getElementById("produtos-estado-vazio");
+    const contagem = document.getElementById("produtos-contagem");
+    const termo = (document.getElementById("produtos-busca")?.value || "").trim().toLocaleLowerCase("pt-BR");
+    const filtro = document.getElementById("produtos-filtro")?.value || "todos";
+    const ordem = document.getElementById("produtos-ordem")?.value || "nome";
+    let filtrados = produtosCache.filter(produto => {
+        const texto = [produto.nome, produto.sku, produto.descricao].filter(Boolean).join(" ").toLocaleLowerCase("pt-BR");
+        const estoque = Number(produto.quantidade_atual || 0);
+        const minimo = Number(produto.estoque_minimo || 0);
+        const correspondeBusca = !termo || texto.includes(termo);
+        const correspondeFiltro = filtro === "baixo" ? estoque <= minimo
+            : filtro === "zerado" ? estoque <= 0
+            : filtro === "disponivel" ? estoque > 0
+            : true;
+        return correspondeBusca && correspondeFiltro;
+    });
+    filtrados.sort((a, b) => {
+        if (ordem === "estoque-asc") return Number(a.quantidade_atual || 0) - Number(b.quantidade_atual || 0);
+        if (ordem === "estoque-desc") return Number(b.quantidade_atual || 0) - Number(a.quantidade_atual || 0);
+        if (ordem === "preco-desc") return Number(b.preco_venda || 0) - Number(a.preco_venda || 0);
+        return String(a.nome || "").localeCompare(String(b.nome || ""), "pt-BR");
+    });
+    tbody.replaceChildren();
+    filtrados.forEach(produto => tbody.appendChild(criarLinhaProduto(produto)));
+    tabela.hidden = filtrados.length === 0;
+    vazio.hidden = filtrados.length !== 0;
+    vazio.querySelector(".state-message__title").textContent = produtosCache.length === 0
+        ? "Nenhum produto cadastrado ainda"
+        : "Nenhum produto encontrado";
+    vazio.querySelector(".state-message__sub").textContent = produtosCache.length === 0
+        ? 'Clique em "+ Novo produto" para cadastrar o primeiro.'
+        : "Tente alterar a busca ou os filtros para encontrar seu produto.";
+    contagem.textContent = filtrados.length === produtosCache.length
+        ? (produtosCache.length === 1 ? "1 produto cadastrado" : produtosCache.length + " produtos cadastrados")
+        : filtrados.length + " de " + produtosCache.length + " produtos";
 }
 
 async function carregarProdutos() {
@@ -78,30 +170,25 @@ async function carregarProdutos() {
     const vazio = document.getElementById("produtos-estado-vazio");
     const erro = document.getElementById("produtos-estado-erro");
     const tabela = document.getElementById("produtos-tabela");
-    const tbody = document.getElementById("produtos-tbody");
-    const contagem = document.getElementById("produtos-contagem");
-    carregando.hidden = false; vazio.hidden = true; erro.hidden = true; tabela.hidden = true; tbody.innerHTML = "";
+    carregando.hidden = false; vazio.hidden = true; erro.hidden = true; tabela.hidden = true;
     try {
         const resposta = await fetch("/produtos", { headers: { Authorization: `Bearer ${token}` } });
         if (tratarBloqueioOuDeslogado(resposta)) return;
         if (!resposta.ok) throw new Error("Falha ao buscar produtos");
-        const produtos = await resposta.json();
-        produtosCache = produtos;
+        produtosCache = await resposta.json();
         carregando.hidden = true;
-        if (!produtos.length) {
-            vazio.hidden = false;
-            contagem.textContent = "Nenhum produto cadastrado";
-            return;
-        }
-        produtos.forEach(produto => tbody.appendChild(criarLinhaProduto(produto)));
-        tbody.querySelectorAll(".stock-table__acoes").forEach(celula => { celula.hidden = planoVencido; });
-        tabela.hidden = false;
-        contagem.textContent = produtos.length === 1 ? "1 produto cadastrado" : `${produtos.length} produtos cadastrados`;
+        atualizarResumoEstoque(produtosCache);
+        renderizarProdutos();
     } catch (falha) {
         carregando.hidden = true;
         erro.hidden = false;
     }
 }
+
+["produtos-busca", "produtos-filtro", "produtos-ordem"].forEach(id => {
+    const controle = document.getElementById(id);
+    if (controle) controle.addEventListener(id === "produtos-busca" ? "input" : "change", renderizarProdutos);
+});
 
 const overlay = document.getElementById("modal-overlay");
 const form = document.getElementById("produto-form");
