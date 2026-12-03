@@ -45,6 +45,21 @@
             <button class="btn-primary btn-primary--compact" id="abrir-modal-btn">+ Novo produto</button>
         </div>
 
+        <section class="stock-overview" aria-label="Resumo do estoque">
+            <article class="stock-overview__card"><span>Produtos ativos</span><strong id="resumo-produtos">—</strong><small>itens cadastrados</small></article>
+            <article class="stock-overview__card"><span>Unidades em estoque</span><strong id="resumo-unidades">—</strong><small>quantidade total</small></article>
+            <article class="stock-overview__card"><span>Valor de custo</span><strong id="resumo-valor">—</strong><small>estimativa do estoque</small></article>
+            <article class="stock-overview__card stock-overview__card--alert"><span>Estoque baixo</span><strong id="resumo-baixo">—</strong><small>produtos para repor</small></article>
+        </section>
+        <div class="stock-alert-banner" id="estoque-alerta-banner" hidden role="status">
+            <span id="estoque-alerta-texto"></span><a href="/painel/relatorios">Ver alertas e relatórios →</a>
+        </div>
+        <section class="product-tools" aria-label="Pesquisar e filtrar produtos">
+            <label class="product-tools__search"><span class="sr-only">Pesquisar produtos</span><input type="search" id="produtos-busca" placeholder="Buscar por nome, SKU ou descrição..." autocomplete="off"></label>
+            <label><span class="sr-only">Filtrar estoque</span><select id="produtos-filtro"><option value="todos">Todos os produtos</option><option value="baixo">Estoque baixo</option><option value="zerado">Sem estoque</option><option value="disponivel">Com estoque</option></select></label>
+            <label><span class="sr-only">Ordenar produtos</span><select id="produtos-ordem"><option value="nome">Nome (A–Z)</option><option value="estoque-asc">Menor estoque</option><option value="estoque-desc">Maior estoque</option><option value="preco-desc">Maior preço</option></select></label>
+        </section>
+
         <div id="produtos-estado-carregando" class="state-message"><p>Carregando produtos...</p></div>
         <div id="produtos-estado-vazio" class="state-message" hidden>
             <p class="state-message__title">Nenhum produto cadastrado ainda</p>
