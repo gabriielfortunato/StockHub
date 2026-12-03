@@ -3,82 +3,51 @@
 {% block title %}Criar conta · Stokfy{% endblock %}
 
 {% block content %}
-<style>
-    .password-requirements { margin:-8px 0 16px; padding:10px 12px; border-radius:8px; background:#f7f7f5; color:#666; font-size:.85rem; }
-    .password-requirements p { margin:0 0 6px; font-weight:600; }
-    .password-requirements ul { margin:0; padding-left:20px; }
-    .password-requirements li { margin:3px 0; }
-    .password-requirements li.password-requirement--valid { color:#16834a; }
-    .password-requirements li.password-requirement--valid::marker { content:"✓  "; }
-</style>
-<div class="auth-screen">
-    <aside class="auth-brand">
-        <div class="auth-brand__inner">
-            <a class="auth-brand__logo" href="/" aria-label="Stokfy — página inicial">stokfy<span>.</span></a>
-            <h1 class="auth-brand__headline">Comece a controlar<br>seu estoque hoje.</h1>
-            <p class="auth-brand__sub">Leva menos de um minuto para criar sua conta e cadastrar o primeiro produto.</p>
-
-            <div class="stock-tag" aria-hidden="true">
-                <div class="stock-tag__row">
-                    <span class="stock-tag__label">ref</span>
-                    <span class="stock-tag__value">REF-001</span>
+<div class="auth-page">
+    <div class="auth-wrap">
+        <nav class="auth-nav">
+            <a class="auth-logo" href="/" aria-label="Stokfy — página inicial">stokfy<span>.</span></a>
+            <a class="auth-back" href="/">Voltar à página inicial <span aria-hidden="true">→</span></a>
+        </nav>
+        <main class="auth-layout auth-layout--signup">
+            <section class="auth-intro">
+                <span class="auth-kicker">Comece gratuitamente</span>
+                <h1>Mais clareza para cuidar do <em>seu estoque.</em></h1>
+                <p>Crie sua conta, cadastre os produtos e organize a rotina da sua loja em um só lugar.</p>
+                <div class="auth-note">
+                    <span class="auth-note__mark">✓</span>
+                    <div><strong>Comece no seu ritmo</strong><p>Crie sua conta gratuita e escolha quando quiser iniciar o teste dos recursos Plus.</p></div>
                 </div>
-                <div class="stock-tag__row">
-                    <span class="stock-tag__label">item</span>
-                    <span class="stock-tag__value">Refrigerante Cola 2L</span>
+                <div class="auth-note">
+                    <span class="auth-note__mark">↗</span>
+                    <div><strong>Sem complicação</strong><p>Um painel simples para acompanhar entradas, saídas e produtos que precisam de reposição.</p></div>
                 </div>
-                <div class="stock-tag__divider"></div>
-                <div class="stock-tag__row stock-tag__row--big">
-                    <span class="stock-tag__label">em estoque</span>
-                    <span class="stock-tag__qty">50 un</span>
-                </div>
-            </div>
-        </div>
-    </aside>
-
-    <main class="auth-form-panel">
-        <form class="auth-form" id="cadastro-form" novalidate>
-            <p class="auth-form__eyebrow">Primeiro acesso</p>
-            <h2 class="auth-form__title">Cadastre sua loja</h2>
-
-            <label class="field">
-                <span class="field__label">Nome da loja</span>
-                <input type="text" name="nome" id="nome" autocomplete="organization" required>
-            </label>
-
-            <label class="field">
-                <span class="field__label">E-mail</span>
-                <input type="email" name="email" id="email" autocomplete="username" required>
-            </label>
-
-            <label class="field">
-                <span class="field__label">Senha</span>
-                <input type="password" name="senha" id="senha" autocomplete="new-password" minlength="8" required>
-            </label>
-
-            <div class="password-requirements" id="password-requirements" aria-live="polite">
-                <p>A senha deve conter:</p>
-                <ul>
-                    <li id="req-length">Pelo menos 8 caracteres</li>
-                    <li id="req-upper">Uma letra maiúscula</li>
-                    <li id="req-lower">Uma letra minúscula</li>
-                    <li id="req-number">Um número</li>
-                </ul>
-            </div>
-
-            <label class="field">
-                <span class="field__label">Confirmar senha</span>
-                <input type="password" name="confirmar_senha" id="confirmar-senha" autocomplete="new-password" required>
-            </label>
-
-            <p class="form-error" id="form-error" role="alert" hidden></p>
-
-            <button type="submit" class="btn-primary" id="submit-btn">Criar conta</button>
-
-            <p class="auth-form__footer">Já tem uma conta? <a href="/login">Entrar</a></p>
-        </form>
-    </main>
+            </section>
+            <section class="auth-card">
+                <form class="auth-form" id="cadastro-form" novalidate>
+                    <p class="auth-form__eyebrow">Primeiro acesso</p>
+                    <h2 class="auth-form__title">Cadastre sua loja</h2>
+                    <label class="field"><span class="field__label">Nome da loja</span><input type="text" name="nome" id="nome" autocomplete="organization" required></label>
+                    <label class="field"><span class="field__label">E-mail</span><input type="email" name="email" id="email" autocomplete="username" required></label>
+                    <label class="field"><span class="field__label">Senha</span><input type="password" name="senha" id="senha" autocomplete="new-password" minlength="8" required></label>
+                    <div class="password-requirements" id="password-requirements" aria-live="polite">
+                        <p>A senha deve conter:</p>
+                        <ul>
+                            <li id="req-length">Pelo menos 8 caracteres</li>
+                            <li id="req-upper">Uma letra maiúscula</li>
+                            <li id="req-lower">Uma letra minúscula</li>
+                            <li id="req-number">Um número</li>
+                        </ul>
+                    </div>
+                    <label class="field"><span class="field__label">Confirmar senha</span><input type="password" name="confirmar_senha" id="confirmar-senha" autocomplete="new-password" required></label>
+                    <p class="form-error" id="form-error" role="alert" hidden></p>
+                    <button type="submit" class="btn-primary" id="submit-btn">Criar conta</button>
+                    <p class="auth-form__footer">Já tem uma conta? <a href="/login">Entrar</a></p>
+                </form>
+            </section>
+        </main>
+        <footer class="auth-footer"><span>© 2026 Stokfy. Controle de estoque inteligente.</span><a href="/privacidade">Privacidade</a></footer>
+    </div>
 </div>
-
 <script src="/static/js/cadastro.js"></script>
 {% endblock %}
