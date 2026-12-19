@@ -17,7 +17,7 @@ class CredenciaisInvalidasError(Exception):
         super().__init__("Email ou senha inválidos")
 
 
-def cadastrar_loja(db: Session, *, nome: str, email: str, senha: str) -> Loja:
+def cadastrar_loja(db: Session, *, nome: str, email: str, senha: str, termos_aceitos_em: datetime, privacidade_informada_em: datetime) -> Loja:
     if db.query(Loja).filter(Loja.email == email).first() is not None:
         raise EmailJaCadastradoError(email)
 
@@ -29,6 +29,8 @@ def cadastrar_loja(db: Session, *, nome: str, email: str, senha: str) -> Loja:
         plano_expira_em=None,
         teste_gratis_ate=None,
         teste_gratis_iniciado_em=None,
+        termos_aceitos_em=termos_aceitos_em,
+        privacidade_informada_em=privacidade_informada_em,
     )
     db.add(loja)
     db.commit()
