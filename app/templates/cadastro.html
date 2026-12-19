@@ -9,7 +9,7 @@
             <a class="auth-logo" href="/" aria-label="Stokfy — página inicial">stokfy<span>.</span></a>
             <a class="auth-back" href="/">Voltar à página inicial <span aria-hidden="true">→</span></a>
         </nav>
-        <main class="auth-layout auth-layout--signup">
+        <main class="auth-layout auth-layout--signup" id="conteudo-principal">
             <section class="auth-intro">
                 <span class="auth-kicker">Comece gratuitamente</span>
                 <h1>Mais clareza para cuidar do <em>seu estoque.</em></h1>
@@ -24,12 +24,12 @@
                 </div>
             </section>
             <section class="auth-card">
-                <form class="auth-form" id="cadastro-form" novalidate>
+                <form class="auth-form" id="cadastro-form">
                     <p class="auth-form__eyebrow">Primeiro acesso</p>
                     <h2 class="auth-form__title">Cadastre sua loja</h2>
                     <label class="field"><span class="field__label">Nome da loja</span><input type="text" name="nome" id="nome" autocomplete="organization" required></label>
                     <label class="field"><span class="field__label">E-mail</span><input type="email" name="email" id="email" autocomplete="username" required></label>
-                    <label class="field"><span class="field__label">Senha</span><input type="password" name="senha" id="senha" autocomplete="new-password" minlength="8" required></label>
+                    <label class="field"><span class="field__label">Senha</span><input type="password" name="senha" id="senha" autocomplete="new-password" minlength="8" required aria-describedby="password-requirements"></label>
                     <div class="password-requirements" id="password-requirements" aria-live="polite">
                         <p>A senha deve conter:</p>
                         <ul>
@@ -40,7 +40,8 @@
                         </ul>
                     </div>
                     <label class="field"><span class="field__label">Confirmar senha</span><input type="password" name="confirmar_senha" id="confirmar-senha" autocomplete="new-password" required></label>
-                    <p class="form-error" id="form-error" role="alert" hidden></p>
+                    <label class="legal-consent"><input type="checkbox" id="aceite-termos" required><span>Li e aceito os <a href="/termos" target="_blank" rel="noopener">Termos de uso</a> e confirmo que tive acesso à <a href="/privacidade" target="_blank" rel="noopener">Política de privacidade</a>.</span></label>
+                    <p class="form-error" id="form-error" role="alert" aria-live="assertive" tabindex="-1" hidden></p>
                     <button type="submit" class="btn-primary" id="submit-btn">Criar conta</button>
                     <p class="auth-form__footer">Já tem uma conta? <a href="/login">Entrar</a></p>
                 </form>
