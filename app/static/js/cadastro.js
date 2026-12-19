@@ -22,7 +22,7 @@ document.getElementById("cadastro-form").addEventListener("submit", async (event
     if(senha!==confirmacao){erro.textContent="As senhas não coincidem. Confira os dois campos.";erro.hidden=false;return;}
     botao.disabled=true;botao.textContent="Criando conta...";
     try{
-        const cadastro=await fetch("/auth/cadastro",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nome,email,senha})});
+        const cadastro=await fetch("/auth/cadastro",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nome,email,senha,aceitou_termos:true,confirmou_privacidade:true})});
         if(!cadastro.ok){const detalhe=await cadastro.json().catch(()=>null);throw new Error(detalhe?.detail||"Não foi possível criar a conta.");}
         const corpoLogin=new URLSearchParams();corpoLogin.append("username",email);corpoLogin.append("password",senha);
         const login=await fetch("/auth/login",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:corpoLogin});
