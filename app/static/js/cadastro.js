@@ -17,11 +17,12 @@ document.getElementById("cadastro-form").addEventListener("submit", async (event
     evento.preventDefault();
     const nome=document.getElementById("nome").value,email=document.getElementById("email").value,senha=campoSenha.value,confirmacao=campoConfirmacao.value;
     const botao=document.getElementById("submit-btn"),erro=document.getElementById("form-error");erro.hidden=true;
-    if(!senhaValida(senha)){erro.textContent="A senha precisa ter pelo menos 8 caracteres, uma letra maiúscula, uma minúscula e um número.";erro.hidden=false;return;}
+    if(!document.getElementById("aceite-termos").checked){erro.textContent="Para criar a conta, leia e aceite os Termos de uso e confirme o acesso à Política de privacidade.";erro.hidden=false;erro.focus();return;}
+    if(!senhaValida(senha)){erro.textContent="A senha precisa ter pelo menos 8 caracteres, uma letra maiúscula, uma minúscula e um número.";erro.hidden=false;erro.focus();return;}
     if(senha!==confirmacao){erro.textContent="As senhas não coincidem. Confira os dois campos.";erro.hidden=false;return;}
     botao.disabled=true;botao.textContent="Criando conta...";
     try{
-        const cadastro=await fetch("/auth/cadastro",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nome,email,senha})});
+        const cadastro=await fetch("/auth/cadastro",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nome,email,senha,aceitou_termos:true,confirmou_privacidade:true})});
         if(!cadastro.ok){const detalhe=await cadastro.json().catch(()=>null);throw new Error(detalhe?.detail||"Não foi possível criar a conta.");}
         const corpoLogin=new URLSearchParams();corpoLogin.append("username",email);corpoLogin.append("password",senha);
         const login=await fetch("/auth/login",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:corpoLogin});

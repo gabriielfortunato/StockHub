@@ -4,7 +4,7 @@
 {% block content %}
 <div class="app-shell">
 <header class="topbar"><div class="topbar__left"><p class="topbar__logo">Stokfy</p><nav class="topbar__nav"><a class="topbar__link" href="/painel">Produtos</a><a class="topbar__link" href="/painel/terminal">Terminal</a><a class="topbar__link" href="/painel/categorias">Categorias</a><a class="topbar__link topbar__link--ativo" href="/painel/relatorios">Relatórios</a><a class="topbar__link" href="/painel/equipe">Equipe</a></nav></div><a class="btn-ghost" href="/painel">Voltar</a></header>
-<main class="page report-page">
+<main id="conteudo-principal" class="page report-page">
 <div class="page__header"><div><h1 class="page__title">Relatórios e indicadores</h1><p class="page__subtitle">Acompanhe o estoque e as movimentações da sua loja.</p></div><button class="btn-primary btn-primary--compact" id="atualizar-relatorios">Atualizar dados</button></div>
 <section class="report-stats">
 <article><span>Produtos cadastrados</span><strong id="r-produtos">—</strong></article><article><span>Unidades em estoque</span><strong id="r-unidades">—</strong></article><article><span>Valor de custo estimado</span><strong id="r-valor">—</strong></article><article><span>Produtos para repor</span><strong id="r-baixo">—</strong></article>

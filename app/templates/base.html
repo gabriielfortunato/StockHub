@@ -12,6 +12,27 @@
 </head>
 <body>
     {% block content %}{% endblock %}
+    <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
+    <aside class="cookie-notice" id="cookie-notice" role="region" aria-label="Aviso sobre armazenamento no navegador" hidden>
+        <div class="cookie-notice__copy">
+            <strong>Privacidade e armazenamento</strong>
+            <p>O Stokfy usa armazenamento de sessão para manter seu acesso. Não usamos cookies de publicidade nem ferramentas de analytics neste momento. <a href="/cookies">Saiba mais</a>.</p>
+        </div>
+        <button type="button" class="cookie-notice__button" id="cookie-notice-dismiss">Entendi</button>
+    </aside>
+    <script>
+    (() => {
+        const notice = document.getElementById("cookie-notice");
+        const dismiss = document.getElementById("cookie-notice-dismiss");
+        if (notice && dismiss && sessionStorage.getItem("stokfy_cookie_notice_seen") !== "1") {
+            notice.hidden = false;
+            dismiss.addEventListener("click", () => {
+                sessionStorage.setItem("stokfy_cookie_notice_seen", "1");
+                notice.hidden = true;
+            });
+        }
+    })();
+    </script>
     <script>
     (() => {
         const token = sessionStorage.getItem("stockhub_token");

@@ -100,6 +100,15 @@ def garantir_coluna_ultima_atividade():
                 conexao.execute(text("ALTER TABLE lojas ADD COLUMN IF NOT EXISTS ultima_atividade TIMESTAMP NULL"))
             else:
                 conexao.execute(text("ALTER TABLE lojas ADD COLUMN ultima_atividade TIMESTAMP NULL"))
+    # Registra aceite dos termos e ciência da política em novos cadastros.
+    for nome_coluna in ("termos_aceitos_em", "privacidade_informada_em"):
+        if nome_coluna not in colunas:
+            with engine.begin() as conexao:
+                if engine.dialect.name == "postgresql":
+                    conexao.execute(text(f"ALTER TABLE lojas ADD COLUMN IF NOT EXISTS {nome_coluna} TIMESTAMP NULL"))
+                else:
+                    conexao.execute(text(f"ALTER TABLE lojas ADD COLUMN {nome_coluna} TIMESTAMP NULL"))
+
 
 
 @app.get("/")
@@ -115,6 +124,16 @@ def pagina_termos(request: Request):
 @app.get("/privacidade")
 def pagina_privacidade(request: Request):
     return templates.TemplateResponse("privacidade.html", {"request": request})
+
+
+@app.get("/cookies")
+def pagina_cookies(request: Request):
+    return templates.TemplateResponse("cookies.html", {"request": request})
+
+
+@app.get("/reembolso")
+def pagina_reembolso(request: Request):
+    return templates.TemplateResponse("reembolso.html", {"request": request})
 
 
 @app.get("/boas-vindas")

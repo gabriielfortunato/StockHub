@@ -35,6 +35,8 @@ class Loja(Base):
     teste_gratis_ate = Column(DateTime, nullable=True)
     teste_gratis_iniciado_em = Column(DateTime, nullable=True)
     ultima_atividade = Column(DateTime, nullable=True, index=True)
+    termos_aceitos_em = Column(DateTime, nullable=True)
+    privacidade_informada_em = Column(DateTime, nullable=True)
 
     produtos = relationship(
         "Produto", back_populates="loja", cascade="all, delete-orphan"
