@@ -117,6 +117,16 @@ def pagina_privacidade(request: Request):
     return templates.TemplateResponse("privacidade.html", {"request": request})
 
 
+@app.get("/cookies")
+def pagina_cookies(request: Request):
+    return templates.TemplateResponse("cookies.html", {"request": request})
+
+
+@app.get("/reembolso")
+def pagina_reembolso(request: Request):
+    return templates.TemplateResponse("reembolso.html", {"request": request})
+
+
 @app.get("/boas-vindas")
 def pagina_boas_vindas(request: Request):
     return templates.TemplateResponse("onboarding.html", {"request": request})
