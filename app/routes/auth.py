@@ -37,6 +37,8 @@ class LojaCadastro(BaseModel):
     nome: str
     email: EmailStr
     senha: str
+    aceitou_termos: bool
+    confirmou_privacidade: bool
 
 
 class SolicitarRecuperacao(BaseModel):
@@ -145,13 +147,16 @@ def _enviar_email_recuperacao(destinatario: str, nome: str, link: str) -> None:
 
 @router.post("/cadastro", response_model=LojaResposta, status_code=status.HTTP_201_CREATED)
 def cadastro(dados: LojaCadastro, db: Session = Depends(get_db)):
+    if not dados.aceitou_termos or not dados.confirmou_privacidade:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="É necessário aceitar os Termos de uso e confirmar o acesso à Política de privacidade.")
     if not _senha_valida(dados.senha):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="A senha precisa ter pelo menos 8 caracteres, uma letra maiúscula, uma minúscula e um número.",
         )
     try:
-        loja = cadastrar_loja(db, nome=dados.nome, email=dados.email, senha=dados.senha)
+        agora = datetime.utcnow()
+        loja = cadastrar_loja(db, nome=dados.nome, email=dados.email, senha=dados.senha, termos_aceitos_em=agora, privacidade_informada_em=agora)
     except EmailJaCadastradoError as erro:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(erro))
     return loja
