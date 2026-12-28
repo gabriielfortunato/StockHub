@@ -272,35 +272,12 @@ def obter_loja_logada(loja: Loja = Depends(get_loja_atual)):
 
 
 @router.post("/iniciar-teste")
-def iniciar_teste_gratis(
-    loja: Loja = Depends(get_loja_atual),
-    db: Session = Depends(get_db),
-    token: str = Depends(oauth2_scheme),
-):
-    """Inicia o teste Plus somente após solicitação explícita do titular da loja."""
-    payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-    if payload.get("tipo") == "funcionario":
-        raise HTTPException(status_code=403, detail="Somente o responsável pela loja pode iniciar o teste grátis.")
-
-    conta = db.query(Loja).filter(Loja.id == loja.id).with_for_update().first()
-    if conta is None or not conta.ativo:
-        raise HTTPException(status_code=404, detail="Conta não encontrada ou inativa.")
-    if conta.teste_gratis_iniciado_em is not None:
-        raise HTTPException(status_code=409, detail="O teste grátis desta conta já foi utilizado.")
-    if loja_tem_plus(conta):
-        raise HTTPException(status_code=409, detail="Sua conta já possui acesso ao Plus.")
-
-    agora = datetime.utcnow()
-    conta.plano = "plus"
-    conta.plano_expira_em = agora + timedelta(days=7)
-    conta.teste_gratis_ate = agora + timedelta(days=7)
-    conta.teste_gratis_iniciado_em = agora
-    db.commit()
-    db.refresh(conta)
+def iniciar_teste_gratis(loja: Loja = Depends(get_loja_atual)):
+    """Endpoint legado: todos os recursos já estão liberados gratuitamente."""
     return {
-        "mensagem": "Teste grátis iniciado. Você tem 7 dias de acesso ao Stokfy Plus.",
-        "teste_gratis": True,
-        "teste_gratis_ate": conta.teste_gratis_ate,
+        "mensagem": "O Stokfy é 100% gratuito. Todos os recursos já estão liberados para sua conta.",
+        "acesso_completo": True,
+        "teste_gratis": False,
     }
 
 
