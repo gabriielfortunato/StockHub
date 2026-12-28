@@ -31,7 +31,27 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 
 class ProtecaoHomologacaoMiddleware(BaseHTTPMiddleware):
-    """Exige HTTP Basic Auth quando as credenciais de homologação estão configuradas."""
+    """Protege a homologação com Basic Auth inicial e cookie de sessão seguro."""
+    NOME_COOKIE = "stokfy_homologacao"
+    DURACAO_SESSAO = 8 * 60 * 60
+
+    def _assinatura_cookie(self, usuario, senha, emissao):
+        mensagem = f"{usuario}:{emissao}".encode("utf-8")
+        return hmac.new(senha.encode("utf-8"), mensagem, digestmod="sha256").hexdigest()
+
+    def _cookie_valido(self, request, usuario, senha):
+        valor = request.cookies.get(self.NOME_COOKIE, "")
+        try:
+            emissao_texto, assinatura = valor.split(".", 1)
+            emissao = int(emissao_texto)
+            agora = int(__import__("time").time())
+            if emissao > agora or agora - emissao > self.DURACAO_SESSAO:
+                return False
+            esperada = self._assinatura_cookie(usuario, senha, emissao)
+            return hmac.compare_digest(assinatura, esperada)
+        except (ValueError, TypeError):
+            return False
+
     async def dispatch(self, request, call_next):
         usuario = os.getenv("STAGING_BASIC_AUTH_USER")
         senha = os.getenv("STAGING_BASIC_AUTH_PASSWORD")
@@ -39,6 +59,12 @@ class ProtecaoHomologacaoMiddleware(BaseHTTPMiddleware):
             return await call_next(request)
         if not usuario or not senha:
             return Response("Proteção da homologação não configurada corretamente.", status_code=503)
+
+        # O login do Stokfy usa Authorization: Bearer. A sessão em cookie
+        # mantém a proteção da homologação sem conflitar com esse cabeçalho.
+        if self._cookie_valido(request, usuario, senha):
+            return await call_next(request)
+
         cabecalho = request.headers.get("authorization", "")
         autenticado = False
         if cabecalho.startswith("Basic "):
@@ -48,14 +74,27 @@ class ProtecaoHomologacaoMiddleware(BaseHTTPMiddleware):
                 autenticado = hmac.compare_digest(usuario_recebido, usuario) and hmac.compare_digest(senha_recebida, senha)
             except (binascii.Error, UnicodeDecodeError, ValueError):
                 autenticado = False
+
         if not autenticado:
             return Response(
                 "Autenticação necessária para acessar a homologação.",
                 status_code=401,
                 headers={"WWW-Authenticate": 'Basic realm="Stokfy Homologação", charset="UTF-8"'},
             )
-        return await call_next(request)
 
+        resposta = await call_next(request)
+        emissao = int(__import__("time").time())
+        assinatura = self._assinatura_cookie(usuario, senha, emissao)
+        resposta.set_cookie(
+            self.NOME_COOKIE,
+            f"{emissao}.{assinatura}",
+            max_age=self.DURACAO_SESSAO,
+            path="/",
+            secure=True,
+            httponly=True,
+            samesite="lax",
+        )
+        return resposta
 
 class CabecalhosSegurancaMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request, call_next):
