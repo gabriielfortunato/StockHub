@@ -165,6 +165,69 @@ function renderizarProdutos() {
         : filtrados.length + " de " + produtosCache.length + " produtos";
 }
 
+async function carregarProdutosArquivados() {
+    const lista = document.getElementById("produtos-arquivados-lista");
+    const vazio = document.getElementById("produtos-arquivados-vazio");
+    if (!lista || !vazio) return;
+    lista.replaceChildren();
+    try {
+        const resposta = await fetch("/produtos/arquivados", {
+            headers: { Authorization: `Bearer ${token}` }
+        });
+        if (tratarBloqueioOuDeslogado(resposta)) return;
+        if (!resposta.ok) throw new Error("Não foi possível carregar os produtos arquivados.");
+        const arquivados = await resposta.json();
+        vazio.hidden = arquivados.length !== 0;
+        arquivados.forEach(produto => {
+            const linha = document.createElement("div");
+            linha.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #eee;flex-wrap:wrap";
+            const nome = document.createElement("span");
+            nome.textContent = produto.nome + (produto.sku ? " · " + produto.sku : "");
+            const botao = document.createElement("button");
+            botao.type = "button";
+            botao.className = "btn-ghost";
+            botao.textContent = "Reativar";
+            botao.dataset.reativarProduto = produto.id;
+            linha.append(nome, botao);
+            lista.appendChild(linha);
+        });
+    } catch (falha) {
+        vazio.hidden = false;
+        vazio.textContent = falha.message;
+    }
+}
+
+document.getElementById("toggle-arquivados-btn")?.addEventListener("click", async evento => {
+    const wrap = document.getElementById("produtos-arquivados-wrap");
+    const abrir = wrap.hidden;
+    wrap.hidden = !abrir;
+    evento.currentTarget.setAttribute("aria-expanded", String(abrir));
+    evento.currentTarget.textContent = abrir ? "Ocultar produtos arquivados" : "Ver produtos arquivados";
+    if (abrir) await carregarProdutosArquivados();
+});
+
+document.getElementById("produtos-arquivados-lista")?.addEventListener("click", async evento => {
+    const botao = evento.target.closest("button[data-reativar-produto]");
+    if (!botao) return;
+    const id = Number(botao.dataset.reativarProduto);
+    botao.disabled = true;
+    botao.textContent = "Reativando...";
+    try {
+        const resposta = await fetch(`/produtos/${id}/reativar`, {
+            method: "POST",
+            headers: { Authorization: `Bearer ${token}` }
+        });
+        if (tratarBloqueioOuDeslogado(resposta)) return;
+        const dados = await resposta.json().catch(() => ({}));
+        if (!resposta.ok) throw new Error(dados.detail || "Não foi possível reativar o produto.");
+        await Promise.all([carregarProdutos(), carregarProdutosArquivados()]);
+    } catch (falha) {
+        alert(falha.message);
+        botao.disabled = false;
+        botao.textContent = "Reativar";
+    }
+});
+
 async function carregarProdutos() {
     const carregando = document.getElementById("produtos-estado-carregando");
     const vazio = document.getElementById("produtos-estado-vazio");
