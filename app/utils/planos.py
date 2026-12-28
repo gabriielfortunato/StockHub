@@ -1,36 +1,21 @@
 """
-Limites de uso por plano e lógica do teste grátis e vencimento.
-"""
-from datetime import datetime
+Acesso e política de planos do Stokfy.
 
-LIMITES_PLANO_GRATUITO = {"produtos": 10, "categorias": 1}
-PLANO_PLUS = "plus"
+O produto é totalmente gratuito: todas as contas têm acesso a todos os
+recursos, sem limites por quantidade ou vencimento de assinatura.
+"""
+
 PLANO_GRATUITO = "gratuito"
-PRECO_PLUS_CENTAVOS = 2990
-DIAS_TESTE_GRATIS = 7
+PLANO_PLUS = "plus"  # Mantido apenas para compatibilidade com registros antigos.
+PRECO_PLUS_CENTAVOS = 2990  # Mantido para compatibilidade histórica.
+DIAS_TESTE_GRATIS = 7  # Mantido para compatibilidade com contas antigas.
 
 
 def loja_tem_plus(loja) -> bool:
-    """Indica se a loja tem acesso efetivo ao Plus neste momento."""
-    if loja.plano != PLANO_PLUS:
-        return False
-    agora = datetime.utcnow()
-    if loja.teste_gratis_ate is not None and loja.teste_gratis_ate < agora:
-        return False
-    if loja.plano_expira_em is not None and loja.plano_expira_em < agora:
-        return False
+    """Retorna True porque todos os recursos estão liberados para todas as lojas."""
     return True
 
 
 def loja_bloqueada(loja) -> bool:
-    """
-    Um teste grátis vencido retorna ao plano gratuito.
-    Uma assinatura paga vencida fica bloqueada até a renovação.
-    """
-    if loja.plano != PLANO_PLUS or loja.plano_expira_em is None:
-        return False
-    if loja.plano_expira_em >= datetime.utcnow():
-        return False
-    if loja.teste_gratis_ate is not None:
-        return False
-    return True
+    """Nenhuma conta é bloqueada por vencimento de plano."""
+    return False
