@@ -1,12 +1,12 @@
 # Stokfy
 
-Micro-SaaS de gestão de estoque para pequenas empresas.
+Sistema gratuito de gestão de estoque para pequenas empresas. Todas as funcionalidades estão disponíveis sem assinatura ou limites por plano.
 
 ## O que é
 
 O Stokfy permite que cada loja cadastre seus próprios produtos e categorias,
 e registre entradas e saídas de estoque, com alertas automáticos de estoque
-mínimo. Cada loja tem seu próprio login e só enxerga seus próprios dados.
+mínimo. Cada loja tem seu próprio login e só enxerga seus próprios dados. O produto é 100% gratuito, sem limites artificiais de produtos, categorias ou recursos.
 
 ## Stack
 
