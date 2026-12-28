@@ -563,9 +563,7 @@ form.addEventListener("submit", async evento => {
             throw new Error(detalhe?.detail || "Não foi possível salvar o produto. Confira os dados.");
         }
         await fecharModal();
-        verificarPlano().then(async () => {
-    await Promise.all([carregarProdutos(), carregarProdutosArquivados()]);
-});
+        verificarPlano().then(carregarProdutos);
     } catch (falha) {
         formErro.textContent = falha.message;
         formErro.hidden = false;
@@ -677,4 +675,6 @@ document.getElementById("produtos-tbody").addEventListener("click", async evento
     }
 });
 
-verificarPlano().then(carregarProdutos);
+verificarPlano().then(async () => {
+    await Promise.all([carregarProdutos(), carregarProdutosArquivados()]);
+});
