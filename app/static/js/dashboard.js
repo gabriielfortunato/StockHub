@@ -184,12 +184,20 @@ async function carregarProdutosArquivados() {
             linha.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #eee;flex-wrap:wrap";
             const nome = document.createElement("span");
             nome.textContent = produto.nome + (produto.sku ? " · " + produto.sku : "");
-            const botao = document.createElement("button");
-            botao.type = "button";
-            botao.className = "btn-ghost";
-            botao.textContent = "Reativar";
-            botao.dataset.reativarProduto = produto.id;
-            linha.append(nome, botao);
+            const acoes = document.createElement("div");
+            acoes.style.cssText = "display:flex;gap:8px;align-items:center;flex-wrap:wrap";
+            const reativar = document.createElement("button");
+            reativar.type = "button";
+            reativar.className = "btn-ghost";
+            reativar.textContent = "Reativar";
+            reativar.dataset.reativarProduto = produto.id;
+            const excluir = document.createElement("button");
+            excluir.type = "button";
+            excluir.className = "btn-acao btn-acao--perigo";
+            excluir.textContent = "Excluir";
+            excluir.dataset.excluirArquivado = produto.id;
+            acoes.append(reativar, excluir);
+            linha.append(nome, acoes);
             lista.appendChild(linha);
         });
     } catch (falha) {
@@ -208,11 +216,40 @@ document.getElementById("toggle-arquivados-btn")?.addEventListener("click", asyn
 });
 
 document.getElementById("produtos-arquivados-lista")?.addEventListener("click", async evento => {
-    const botao = evento.target.closest("button[data-reativar-produto]");
-    if (!botao) return;
-    const id = Number(botao.dataset.reativarProduto);
-    botao.disabled = true;
-    botao.textContent = "Reativando...";
+    const botaoReativar = evento.target.closest("button[data-reativar-produto]");
+    const botaoExcluir = evento.target.closest("button[data-excluir-arquivado]");
+    if (!botaoReativar && !botaoExcluir) return;
+
+    const botao = botaoReativar || botaoExcluir;
+    const id = Number(botao.dataset.reativarProduto || botao.dataset.excluirArquivado);
+
+    if (botaoExcluir) {
+        const linha = botao.closest("div");
+        const nome = linha?.querySelector("span")?.textContent || "este produto";
+        if (!window.confirm(`Tem certeza que deseja excluir permanentemente "${nome}"? Essa ação não pode ser desfeita e os dados do produto serão apagados.`)) return;
+        botao.disabled = true;
+        botao.textContent = "Excluindo...";
+        try {
+            const resposta = await fetch(`/produtos/${id}`, {
+                method: "DELETE",
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            if (tratarBloqueioOuDeslogado(resposta)) return;
+            if (!resposta.ok) {
+                const dados = await resposta.json().catch(() => ({}));
+                throw new Error(dados.detail || "Não foi possível excluir o produto.");
+            }
+            await carregarProdutosArquivados();
+        } catch (falha) {
+            alert(falha.message);
+            botao.disabled = false;
+            botao.textContent = "Excluir";
+        }
+        return;
+    }
+
+    botaoReativar.disabled = true;
+    botaoReativar.textContent = "Reativando...";
     try {
         const resposta = await fetch(`/produtos/${id}/reativar`, {
             method: "POST",
@@ -224,8 +261,8 @@ document.getElementById("produtos-arquivados-lista")?.addEventListener("click", 
         await Promise.all([carregarProdutos(), carregarProdutosArquivados()]);
     } catch (falha) {
         alert(falha.message);
-        botao.disabled = false;
-        botao.textContent = "Reativar";
+        botaoReativar.disabled = false;
+        botaoReativar.textContent = "Reativar";
     }
 });
 
