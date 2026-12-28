@@ -1,6 +1,6 @@
 """Gerenciamento de funcionários e permissões por loja."""
 from datetime import datetime, timedelta, timezone
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import jwt
 from pydantic import BaseModel, EmailStr
@@ -11,6 +11,7 @@ from app.models.loja import Loja as LojaModel
 from app.models.loja import Loja
 from app.utils.deps import get_loja_atual
 from app.utils.security import ALGORITHM, SECRET_KEY, hash_senha, verificar_senha
+from app.utils.rate_limit import limiter
 
 router = APIRouter(prefix="/equipe", tags=["equipe"])
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
@@ -62,7 +63,8 @@ def excluir_funcionario(funcionario_id: int, loja: Loja = Depends(get_loja_atual
     return {"mensagem": "Acesso do funcionário removido."}
 
 @router.post("/login")
-def login_funcionario(dados: LoginFuncionario, db: Session = Depends(get_db)):
+@limiter.limit("5/minute")
+def login_funcionario(request: Request, dados: LoginFuncionario, db: Session = Depends(get_db)):
     funcionario = db.query(Funcionario).filter(Funcionario.email == dados.email, Funcionario.ativo.is_(True)).first()
     if not funcionario or not funcionario.pode_visualizar or not verificar_senha(dados.senha, funcionario.senha_hash):
         raise HTTPException(status_code=401, detail="E-mail ou senha inválidos.")
