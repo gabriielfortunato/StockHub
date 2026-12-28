@@ -63,6 +63,15 @@
             <thead><tr><th>SKU</th><th>Produto</th><th>Preço venda</th><th>Em estoque</th><th>Ações</th></tr></thead>
             <tbody id="produtos-tbody"></tbody>
         </table>
+
+        <section id="produtos-arquivados-section" style="margin-top:28px;border-top:1px solid #ded8ce;padding-top:18px">
+            <button type="button" class="btn-ghost" id="toggle-arquivados-btn" aria-expanded="false">Ver produtos arquivados</button>
+            <div id="produtos-arquivados-wrap" hidden style="margin-top:14px">
+                <p style="color:#5b6154">Esses produtos continuam salvos, mas não aparecem no estoque ativo. Você pode reativá-los individualmente.</p>
+                <div id="produtos-arquivados-lista" aria-live="polite"></div>
+                <p id="produtos-arquivados-vazio" hidden style="color:#5b6154">Nenhum produto arquivado.</p>
+            </div>
+        </section>
     </main>
 </div>
 
