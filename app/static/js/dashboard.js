@@ -178,6 +178,8 @@ async function carregarProdutosArquivados() {
         if (tratarBloqueioOuDeslogado(resposta)) return;
         if (!resposta.ok) throw new Error("Não foi possível carregar os produtos arquivados.");
         const arquivados = await resposta.json();
+        const resumoArquivados = document.getElementById("resumo-arquivados");
+        if (resumoArquivados) resumoArquivados.textContent = arquivados.length.toLocaleString("pt-BR");
         vazio.hidden = arquivados.length !== 0;
         arquivados.forEach(produto => {
             const linha = document.createElement("div");
@@ -561,7 +563,9 @@ form.addEventListener("submit", async evento => {
             throw new Error(detalhe?.detail || "Não foi possível salvar o produto. Confira os dados.");
         }
         await fecharModal();
-        verificarPlano().then(carregarProdutos);
+        verificarPlano().then(async () => {
+    await Promise.all([carregarProdutos(), carregarProdutosArquivados()]);
+});
     } catch (falha) {
         formErro.textContent = falha.message;
         formErro.hidden = false;
