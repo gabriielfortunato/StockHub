@@ -1,14 +1,10 @@
 """
 Model da Loja.
 
-Cada loja é o "tenant" do sistema: possui seu próprio login e só
-enxerga seus próprios produtos e movimentações de estoque.
-
-O campo `plano` controla os limites de uso: "gratuito" (limitado) ou
-"plus" (ilimitado, pago). `plano_expira_em` guarda até quando o plano
-Plus continua válido — passado esse prazo, a loja volta a ser tratada
-como gratuita nos limites (mesmo que o campo `plano` ainda diga "plus"),
-até que ela renove o pagamento.
+Cada loja é um tenant isolado: possui seu próprio login e só enxerga
+seus produtos, categorias, funcionários e movimentações. Os campos de
+plano e teste permanecem no banco por compatibilidade com contas antigas,
+mas não controlam mais acesso ou limites: o Stokfy é totalmente gratuito.
 """
 
 from datetime import datetime

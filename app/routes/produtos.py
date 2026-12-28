@@ -199,6 +199,54 @@ def produtos_abaixo_do_minimo(
     return listar_produtos_abaixo_do_minimo(db, loja_atual.id)
 
 
+@router.get("/arquivados", response_model=list[ProdutoResposta])
+def listar_produtos_arquivados(
+    db: Session = Depends(get_db),
+    loja_atual: Loja = Depends(get_loja_atual),
+):
+    """Lista produtos arquivados da loja atual sem alterar seus dados."""
+    return (
+        db.query(Produto)
+        .filter(Produto.loja_id == loja_atual.id, Produto.ativo.is_(False))
+        .order_by(Produto.nome)
+        .all()
+    )
+
+
+@router.post("/{produto_id}/reativar", response_model=ProdutoResposta)
+def reativar_produto(
+    produto_id: int,
+    db: Session = Depends(get_db),
+    loja_atual: Loja = Depends(get_loja_ativa),
+):
+    """Reativa explicitamente um produto arquivado, preservando seu histórico."""
+    produto = _buscar_ou_404(db, produto_id, loja_atual.id)
+    if produto.ativo:
+        return produto
+    produto.ativo = True
+    db.add(produto)
+    db.commit()
+    db.refresh(produto)
+    return produto
+
+
+@router.post("/{produto_id}/arquivar", response_model=ProdutoResposta)
+def arquivar_produto(
+    produto_id: int,
+    db: Session = Depends(get_db),
+    loja_atual: Loja = Depends(get_loja_ativa),
+):
+    """Arquiva um produto sem apagar seus dados ou histórico de movimentações."""
+    produto = _buscar_ou_404(db, produto_id, loja_atual.id)
+    if not produto.ativo:
+        return produto
+    produto.ativo = False
+    db.add(produto)
+    db.commit()
+    db.refresh(produto)
+    return produto
+
+
 @router.get("/{produto_id}", response_model=ProdutoResposta)
 def obter_produto(
     produto_id: int,

@@ -43,35 +43,16 @@
             badge.className=conta.ativo?(conta.online?"admin-status admin-status--online":"admin-status"):"admin-status admin-status--disabled";
             badge.textContent=conta.ativo?(conta.online?"Ativa agora":"Ativa"):"Bloqueada";
             statusCell.append(badge);tr.append(statusCell);
-            tr.append(celula((conta.plano||"gratuito").toUpperCase()+(conta.plano_expira_em?" · até "+formatarData(conta.plano_expira_em):"")));
+            tr.append(celula("GRATUITO · ACESSO COMPLETO"));
             const actions=document.createElement("td");
             if(conta.id===administradorId){const own=document.createElement("span");own.className="admin-self-label";own.textContent="Sua conta";actions.append(own);}
             else{
                 const block=document.createElement("button");block.type="button";block.className="admin-action-button";
                 block.textContent=conta.ativo?"Bloquear":"Reativar";
                 block.addEventListener("click",()=>alterarConta(conta,{ativo:!conta.ativo},(conta.ativo?"Bloquear":"Reativar")+" o acesso de "+conta.email+"?"));
-                const plan=document.createElement("button");plan.type="button";plan.className="admin-action-button";
-                plan.textContent="Alterar plano";
-                plan.addEventListener("click",async()=>{
-                    const novo=window.prompt("Digite GRATUITO ou PLUS para "+conta.email+":",conta.plano||"gratuito");
-                    if(novo===null)return;const plano=novo.trim().toLowerCase();
-                    if(!["gratuito","plus"].includes(plano)){alert("Plano inválido.");return;}
-                    let expira=null;
-                    if(plano==="plus"){
-                        const dataExpira=window.prompt("Data de vencimento (AAAA-MM-DD). Deixe vazio para não definir vencimento:", "");
-                        if(dataExpira===null)return;
-                        if(dataExpira.trim()){
-                            if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(dataExpira.trim())){alert("Use o formato AAAA-MM-DD.");return;}
-                            const parsed=new Date(dataExpira.trim()+"T23:59:59");
-                            if(Number.isNaN(parsed.getTime())){alert("Data de vencimento inválida.");return;}
-                            expira=parsed.toISOString();
-                        }
-                    }
-                    await alterarConta(conta,{plano,plano_expira_em:expira}, "Alterar o plano desta conta para "+plano.toUpperCase()+"?");
-                });
                 const del=document.createElement("button");del.type="button";del.className="admin-delete-button";del.textContent="Excluir conta";
                 del.addEventListener("click",()=>excluirConta(conta));
-                actions.append(block,plan,del);
+                actions.append(block,del);
             }
             tr.append(actions);tbody.append(tr);
         });
