@@ -27,6 +27,7 @@ from app.services.auth_service import (
 from app.utils.deps import get_loja_atual
 from app.utils.planos import loja_bloqueada, loja_tem_plus
 from app.utils.security import ALGORITHM, SECRET_KEY, criar_token_acesso, hash_senha, verificar_senha
+from app.utils.rate_limit import limiter
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
@@ -146,7 +147,8 @@ def _enviar_email_recuperacao(destinatario: str, nome: str, link: str) -> None:
 
 
 @router.post("/cadastro", response_model=LojaResposta, status_code=status.HTTP_201_CREATED)
-def cadastro(dados: LojaCadastro, db: Session = Depends(get_db)):
+@limiter.limit("3/minute")
+def cadastro(request: Request, dados: LojaCadastro, db: Session = Depends(get_db)):
     if not dados.aceitou_termos or not dados.confirmou_privacidade:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="É necessário aceitar os Termos de uso e confirmar o acesso à Política de privacidade.")
     if not _senha_valida(dados.senha):
@@ -163,7 +165,8 @@ def cadastro(dados: LojaCadastro, db: Session = Depends(get_db)):
 
 
 @router.post("/login", response_model=TokenResposta)
-def login(form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+@limiter.limit("5/minute")
+def login(request: Request, form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
     try:
         loja = autenticar_loja(db, email=form.username, senha=form.password)
     except CredenciaisInvalidasError as erro:
@@ -173,6 +176,7 @@ def login(form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get
 
 
 @router.post("/solicitar-recuperacao")
+@limiter.limit("3/minute")
 def solicitar_recuperacao(dados: SolicitarRecuperacao, request: Request, db: Session = Depends(get_db)):
     # Verifica a configuração antes da consulta para não revelar se um e-mail está cadastrado.
     if not os.getenv("RESEND_API_KEY") or not os.getenv("EMAIL_FROM"):
@@ -200,7 +204,8 @@ def solicitar_recuperacao(dados: SolicitarRecuperacao, request: Request, db: Ses
 
 
 @router.post("/redefinir-senha")
-def redefinir_senha(dados: RedefinirSenha, db: Session = Depends(get_db)):
+@limiter.limit("5/minute")
+def redefinir_senha(request: Request, dados: RedefinirSenha, db: Session = Depends(get_db)):
     if not _senha_valida(dados.senha):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -282,10 +287,12 @@ def iniciar_teste_gratis(loja: Loja = Depends(get_loja_atual)):
 
 
 # Endpoints exclusivos do painel administrativo e presença dos usuários.
-EMAIL_ADMINISTRADOR = os.getenv("ADMIN_EMAIL", "gfortunato713@gmail.com").strip().lower()
+EMAIL_ADMINISTRADOR = os.getenv("ADMIN_EMAIL", "").strip().lower()
 
 
 def _exigir_administrador(loja: Loja, token: str) -> None:
+    if not EMAIL_ADMINISTRADOR:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Painel administrativo não configurado.")
     payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
     if payload.get("tipo") == "funcionario" or (loja.email or "").strip().lower() != EMAIL_ADMINISTRADOR:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Acesso restrito ao administrador.")
