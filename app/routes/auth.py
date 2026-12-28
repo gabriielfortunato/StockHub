@@ -392,7 +392,7 @@ def obter_visao_geral_admin(
                 "criado_em": conta.criado_em.isoformat() if conta.criado_em else None,
                 "ultima_atividade": conta.ultima_atividade.isoformat() if conta.ultima_atividade else None,
                 "ativo": bool(conta.ativo),
-                "plano": conta.plano,
+                "plano": "gratuito",
                 "plano_expira_em": conta.plano_expira_em.isoformat() if conta.plano_expira_em else None,
                 "teste_gratis_ate": conta.teste_gratis_ate.isoformat() if conta.teste_gratis_ate else None,
                 "teste_gratis_iniciado_em": conta.teste_gratis_iniciado_em.isoformat() if conta.teste_gratis_iniciado_em else None,
