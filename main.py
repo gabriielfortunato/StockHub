@@ -81,6 +81,12 @@ def garantir_coluna_ultima_atividade():
                 else:
                     conexao.execute(text("ALTER TABLE produtos ADD COLUMN ativo BOOLEAN NOT NULL DEFAULT 1"))
 
+    # Produtos arquivados pelo antigo limite do plano gratuito voltam a ficar ativos.
+    # Nenhum produto ou histórico é apagado nesta migração.
+    if "produtos" in inspector.get_table_names():
+        with engine.begin() as conexao:
+            conexao.execute(text("UPDATE produtos SET ativo = TRUE WHERE ativo = FALSE"))
+
     if "movimentacoes_estoque" in inspector.get_table_names():
         mov_colunas = {coluna["name"] for coluna in inspector.get_columns("movimentacoes_estoque")}
         if "responsavel" not in mov_colunas:
