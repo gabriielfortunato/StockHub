@@ -52,7 +52,7 @@
                 block.addEventListener("click",()=>alterarConta(conta,{ativo:!conta.ativo},(conta.ativo?"Bloquear":"Reativar")+" o acesso de "+conta.email+"?"));
                 const del=document.createElement("button");del.type="button";del.className="admin-delete-button";del.textContent="Excluir conta";
                 del.addEventListener("click",()=>excluirConta(conta));
-                actions.append(block,plan,del);
+                actions.append(block,del);
             }
             tr.append(actions);tbody.append(tr);
         });
