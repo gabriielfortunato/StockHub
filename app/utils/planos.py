@@ -6,6 +6,8 @@ recursos, sem limites por quantidade ou vencimento de assinatura.
 """
 
 PLANO_GRATUITO = "gratuito"
+# Mantido para compatibilidade com rotas legadas; não é aplicado no plano gratuito atual.
+LIMITES_PLANO_GRATUITO = {"produtos": 10, "categorias": 1}
 PLANO_PLUS = "plus"  # Mantido apenas para compatibilidade com registros antigos.
 PRECO_PLUS_CENTAVOS = 2990  # Mantido para compatibilidade histórica.
 DIAS_TESTE_GRATIS = 7  # Mantido para compatibilidade com contas antigas.
