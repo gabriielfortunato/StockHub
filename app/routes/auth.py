@@ -255,22 +255,19 @@ def excluir_conta(
 
 @router.get("/me", response_model=LojaMeResposta)
 def obter_loja_logada(loja: Loja = Depends(get_loja_atual)):
+    """Retorna o status público da conta no modelo gratuito completo."""
     return {
         "id": loja.id,
         "nome": loja.nome,
         "email": loja.email,
-        "plano": "plus" if loja_tem_plus(loja) else "gratuito",
-        "plano_expira_em": loja.plano_expira_em,
-        "teste_gratis_ate": loja.teste_gratis_ate,
-        "teste_gratis": bool(loja.teste_gratis_ate and loja.teste_gratis_ate >= datetime.utcnow()),
-        "teste_gratis_disponivel": loja.teste_gratis_iniciado_em is None and not loja_tem_plus(loja),
-        "teste_gratis_iniciado_em": loja.teste_gratis_iniciado_em,
-        "plano_vencido": loja_bloqueada(loja),
-        "regularizacao_pendente": (
-            not loja_tem_plus(loja)
-            and loja.produtos is not None
-            and sum(1 for produto in loja.produtos if produto.ativo) > 10
-        ),
+        "plano": "gratuito",
+        "plano_expira_em": None,
+        "teste_gratis_ate": None,
+        "teste_gratis": False,
+        "teste_gratis_disponivel": False,
+        "teste_gratis_iniciado_em": None,
+        "plano_vencido": False,
+        "regularizacao_pendente": False,
     }
 
 
