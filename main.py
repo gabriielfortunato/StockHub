@@ -158,27 +158,8 @@ def garantir_coluna_ultima_atividade():
                 else:
                     conexao.execute(text("ALTER TABLE produtos ADD COLUMN ativo BOOLEAN NOT NULL DEFAULT 1"))
 
-    # Reativa produtos arquivados pelo antigo limite gratuito uma única vez.
-    # A marca de migração evita reativar itens que o usuário arquivar/restaurar
-    # posteriormente. Nenhum produto ou histórico é apagado.
-    if "produtos" in inspector.get_table_names():
-        with engine.begin() as conexao:
-            conexao.execute(text(
-                "CREATE TABLE IF NOT EXISTS stokfy_migrations ("
-                "name VARCHAR(120) PRIMARY KEY, "
-                "applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP)"
-            ))
-            nome_migracao = "reativar_produtos_arquivados_plano_gratuito_v1"
-            aplicada = conexao.execute(
-                text("SELECT name FROM stokfy_migrations WHERE name = :name"),
-                {"name": nome_migracao},
-            ).first()
-            if aplicada is None:
-                conexao.execute(text("UPDATE produtos SET ativo = TRUE WHERE ativo = FALSE"))
-                conexao.execute(
-                    text("INSERT INTO stokfy_migrations (name) VALUES (:name)"),
-                    {"name": nome_migracao},
-                )
+    # Produtos arquivados pelo usuário permanecem arquivados. A liberação
+    # dos recursos não altera automaticamente o estado dos registros.
 
     if "movimentacoes_estoque" in inspector.get_table_names():
         mov_colunas = {coluna["name"] for coluna in inspector.get_columns("movimentacoes_estoque")}
