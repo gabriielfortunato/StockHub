@@ -118,6 +118,7 @@ function criarLinhaProduto(produto) {
         acoes.append(
             criarBotao("movimentar", "Movimentar", "btn-acao--destaque"),
             criarBotao("editar", "Editar", ""),
+            criarBotao("arquivar", "Arquivar", ""),
             criarBotao("excluir", "Excluir", "btn-acao--perigo")
         );
     }
@@ -598,6 +599,27 @@ document.getElementById("produtos-tbody").addEventListener("click", async evento
     }
     if (botao.dataset.acao === "editar") {
         if (produto) abrirModalEditarProduto(produto);
+        return;
+    }
+    if (botao.dataset.acao === "arquivar") {
+        const nome = produto ? produto.nome : "este produto";
+        if (!window.confirm(`Deseja arquivar "${nome}"? Ele continuará salvo e poderá ser reativado depois.`)) return;
+        botao.disabled = true;
+        botao.textContent = "Arquivando...";
+        try {
+            const resposta = await fetch(`/produtos/${id}/arquivar`, {
+                method: "POST",
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            if (tratarBloqueioOuDeslogado(resposta)) return;
+            const dados = await resposta.json().catch(() => ({}));
+            if (!resposta.ok) throw new Error(dados.detail || "Não foi possível arquivar o produto.");
+            await Promise.all([carregarProdutos(), carregarProdutosArquivados()]);
+        } catch (falha) {
+            alert(falha.message);
+            botao.disabled = false;
+            botao.textContent = "Arquivar";
+        }
         return;
     }
     if (botao.dataset.acao === "excluir") {
