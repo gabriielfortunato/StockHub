@@ -230,6 +230,23 @@ def reativar_produto(
     return produto
 
 
+@router.post("/{produto_id}/arquivar", response_model=ProdutoResposta)
+def arquivar_produto(
+    produto_id: int,
+    db: Session = Depends(get_db),
+    loja_atual: Loja = Depends(get_loja_ativa),
+):
+    """Arquiva um produto sem apagar seus dados ou histórico de movimentações."""
+    produto = _buscar_ou_404(db, produto_id, loja_atual.id)
+    if not produto.ativo:
+        return produto
+    produto.ativo = False
+    db.add(produto)
+    db.commit()
+    db.refresh(produto)
+    return produto
+
+
 @router.get("/{produto_id}", response_model=ProdutoResposta)
 def obter_produto(
     produto_id: int,
